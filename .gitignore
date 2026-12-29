@@ -1,7 +1,4 @@
 # Ignore all files, but allow Git to traverse directories.
 *
 !*/
-!/.gitignore
-
-# Add one exception per module to publish, for example:
-# !/visual_defect_detection.srcs/sources_1/new/example.sv
+!*.sv
