@@ -89,10 +89,10 @@ module bounding_box #(
                                 x_max <= column + 2;
                             end
                             if (row + 2 < y_min) begin
-                                x_min <= row + 2;
+                                y_min <= row + 2;
                             end
                             if (row + 2 > y_max) begin
-                                x_max <= row + 2;
+                                y_max <= row + 2;
                             end
                         end
                     end
