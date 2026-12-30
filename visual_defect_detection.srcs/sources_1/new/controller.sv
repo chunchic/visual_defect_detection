@@ -72,7 +72,7 @@ module controller(
         endcase
     end
     
-    assign pipeline_reset = (state == INIT) ? 1'b0 : resetn;
+    assign pipeline_resetn = (state == INIT) ? 1'b0 : resetn;
     
     always_comb begin
         bram_start = 1'b0;

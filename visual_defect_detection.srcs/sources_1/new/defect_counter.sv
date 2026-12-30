@@ -47,7 +47,7 @@ module defect_counter #(
         end else begin
             done <= 0;
             if (valid_in) begin
-                if (pixel_counter == total_pixels) begin
+                if (pixel_counter == total_pixels - 1) begin
                     defects <= defect_counter + pixel_in;
                     defect_counter <= 0;
                     pixel_counter <= 0;

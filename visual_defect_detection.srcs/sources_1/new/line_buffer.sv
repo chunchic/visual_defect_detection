@@ -51,7 +51,7 @@ module line_buffer #(
             pixel_bot <= 0;
             valid_out <= 0;
         end else begin
-            valid_out <= valid_in && (rows_filled == 3);
+            valid_out <= valid_in && (rows_filled == 2);
             if (valid_in) begin
                 pixel_top <= line_2[column]; // 
                 pixel_mid <= line_1[column];
@@ -65,13 +65,15 @@ module line_buffer #(
             rows_filled <= 0;
             column <= 0;
         end else begin
-            if (column == image_width - 1) begin
-                column <= 0;
-                if (rows_filled < 2) begin
-                    rows_filled <= rows_filled + 1;
+            if (valid_in) begin
+                if (column == image_width - 1) begin
+                    column <= 0;
+                    if (rows_filled < 2) begin
+                        rows_filled <= rows_filled + 1;
+                    end
+                end else begin
+                    column <= column + 1;
                 end
-            end else begin
-                column <= column + 1;
             end
         end
     end
