@@ -22,22 +22,24 @@
 // due to 3x3 discard the borders
 // ideal - 0, defect - 1
 module defect_counter #(
-    parameter logic image_width = 252,
-    parameter logic image_height = 252
+    parameter int image_width = 252,
+    parameter int image_height = 252,
+    parameter int defect_threshold = 10
     )(
     
-    input logic clk, reset,
+    input logic clk, resetn,
     input logic valid_in, pixel_in,
-    output logic [31:0] defects, // total amount of defect
+    output logic defect_detected, // whether passed defect threshold or not
     output logic done
     
     );
     
     localparam int total_pixels = image_width * image_height;
     logic [31:0] defect_counter, pixel_counter;
+    logic [31:0] defects; // total amount of defects
     
     always_ff @(posedge clk) begin
-        if (!reset) begin
+        if (!resetn) begin
             defect_counter <= 0;
             pixel_counter <= 0;
             done <= 0;
@@ -58,5 +60,6 @@ module defect_counter #(
         end
     end 
     
+    assign defect_detected = (defects > defect_threshold);
     
 endmodule
