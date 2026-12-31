@@ -30,13 +30,14 @@ module defect_counter #(
     input logic clk, resetn,
     input logic valid_in, pixel_in,
     output logic defect_detected, // whether passed defect threshold or not
-    output logic done
+    output logic done,
+    output logic [31:0] defects // total amount of defects
     
     );
     
     localparam int total_pixels = image_width * image_height;
     logic [31:0] defect_counter, pixel_counter;
-    logic [31:0] defects; // total amount of defects
+    
     
     always_ff @(posedge clk) begin
         if (!resetn) begin
