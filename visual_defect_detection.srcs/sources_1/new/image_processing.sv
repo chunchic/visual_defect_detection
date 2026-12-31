@@ -80,7 +80,7 @@ module image_processing #(
     
     logic line2_valid, line2_top, line2_mid, line2_bot;
     line_buffer #(
-        .image_width(image_width)
+        .image_width(image_width - 2)
     ) line_buffer_module_2 (
         .clk(clk),
         .resetn(resetn),
@@ -94,7 +94,7 @@ module image_processing #(
     
     window_3x3 #(
         .erosion(1'b0),
-        .image_width(image_width)
+        .image_width(image_width - 2)
     ) window_3x3_module_2 (
         .clk(clk),
         .resetn(resetn),

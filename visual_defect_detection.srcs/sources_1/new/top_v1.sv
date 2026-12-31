@@ -223,7 +223,7 @@ module top_v1#(
         .bram_start(bram_start),
         .bram_en(bram_en),
         .bram_addr(bram_addr),
-        .valid_out(valid_out)
+        .valid_out(read_valid)
     );
     
     controller controller_module (
@@ -247,7 +247,7 @@ module top_v1#(
         .image_height(image_height)
     ) image_processing_module (
         .clk(clk50),
-        .resetn(eth_rstn),
+        .resetn(pipeline_resetn),
         .valid_in(read_valid),
         .ref_pixel(ref_pixel),
         .test_pixel(test_pixel),
