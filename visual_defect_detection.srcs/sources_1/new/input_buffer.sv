@@ -34,7 +34,7 @@ module input_buffer #(
     input logic read_en, // reading both images
     input logic [pixel_width-1:0] pixel_in, 
     
-    output logic [total_pixels-1:0] ref_pixel, test_pixel
+    output logic [pixel_width-1:0] ref_pixel, test_pixel
     
     );
     
