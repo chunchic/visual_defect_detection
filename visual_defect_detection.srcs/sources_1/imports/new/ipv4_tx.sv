@@ -21,7 +21,6 @@
 
 
 module ipv4_tx #(
-    parameter int N = 50,
     parameter int fpga_ip = 32'hC0A8010A, // 192.168.1.10
     parameter int pc_ip = 32'hC0A80114  // 192.168.1.20
     )(
@@ -37,8 +36,7 @@ module ipv4_tx #(
     
     );
     
-    localparam int byte_size = (N+7)/8;
-    localparam int payload_bytes = byte_size + 2; // + parity_ok + step
+    localparam int payload_bytes = 1024; // + parity_ok + step
     localparam logic [15:0] ip_length = 20 + 8 + payload_bytes; // 20 for ipv4 header, 8 for udp header
     
     // ipv4 checksum algorithm:
@@ -87,7 +85,7 @@ module ipv4_tx #(
     logic [4:0] ip_index; // ipv4 header byte index, count from 0 to 19
     
     assign udp_ready = (state == PAYLOAD) && (ip_ready == 1) && (reset == 0);
-    assign ip_valid = (state == HEADER) || (state == PAYLOAD && udp_valid == 1) && (reset == 0);
+    assign ip_valid = ((state == HEADER) || (state == PAYLOAD && udp_valid == 1)) && (reset == 0);
     assign ip_last = (state == PAYLOAD) && (ip_valid == 1) && (udp_last == 1); // last ip byte == last udp byte == step
     assign ip_data = (state == HEADER) ? ip_header[159-8*ip_index -: 8] : udp_data;
     

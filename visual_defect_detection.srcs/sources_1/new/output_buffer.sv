@@ -108,7 +108,7 @@ module output_buffer(
         if (!result_valid) begin
             next_addr = 0;
         end else if (tx_done) begin
-            next_addr = {packet_index + 1, 10'b0}; // first byte of each packet
+            next_addr = {packet_index + 3'd1, 10'b0}; // first byte of each packet
         end else begin
             next_addr = read_addr + 1;
         end

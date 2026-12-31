@@ -21,7 +21,6 @@
 
 
 module ipv4_rx #(
-    parameter int N = 50,
     parameter int fpga_ip = 32'hC0A8010A, // 192.168.1.10
     parameter int pc_ip = 32'hC0A80114  // 192.168.1.20
     )(
@@ -37,8 +36,8 @@ module ipv4_rx #(
     
     );
     
-    localparam int payload_bytes = 4*N; // 50 Ls, each 32 bit
-    localparam logic [15:0] ip_length = 20 + 8 + 4*N; // 20 for ipv4 header, 8 for udp header 
+    localparam int payload_bytes = 1025; // 50 Ls, each 32 bit
+    localparam logic [15:0] ip_length = 20 + 8 + payload_bytes; // 20 for ipv4 header, 8 for udp header 
     logic [4:0] ip_index; // 0 to 19 is header, 20 is payload
     logic dropping; // if 1, ignore the rest of invalid packet
     logic [15:0] sum; // accumulates checksum

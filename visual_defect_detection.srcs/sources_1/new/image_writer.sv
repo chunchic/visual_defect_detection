@@ -59,7 +59,7 @@ module image_writer(
             expected_packet <= 0;
             start <= 1'b0;
         end else begin
-            start <= 1'b1;
+            start <= 1'b0;
             if (rx_valid && rx_ready) begin
                 case(state)
                 
@@ -104,7 +104,7 @@ module image_writer(
                             state <= HEADER;
                         end
                     end
-                
+                 
                     default: begin
                         state <= HEADER;
                     end

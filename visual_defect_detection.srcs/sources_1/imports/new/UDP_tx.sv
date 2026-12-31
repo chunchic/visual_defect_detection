@@ -21,7 +21,6 @@
 
 
 module UDP_tx #(
-    parameter int N = 50,
     parameter logic [15:0] fpga_port = 5000,
     parameter logic [15:0] pc_port = 5001
     ) (
@@ -32,7 +31,7 @@ module UDP_tx #(
     
     //output buffer
     input logic [7:0] tx_data,
-    output logic [7:0] tx_index,
+    output logic [9:0] tx_index,
     
     // IPv4
     output logic [7:0] udp_data, // udp byte
@@ -42,8 +41,7 @@ module UDP_tx #(
     
     );
     
-    localparam int byte_size = (N+7)/8; // bytes for decoded bits
-    localparam int payload_bytes = byte_size + 2; // + parity_ok + step
+    localparam int payload_bytes = 1024; // + parity_ok + step
     typedef enum logic [1:0] {IDLE, HEADER, PAYLOAD, DONE} state_t;
     state_t state;
     logic [2:0] header_index; // udp header byte index from 0 to 7

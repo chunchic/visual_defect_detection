@@ -21,7 +21,6 @@
 
 
 module UDP_rx #(
-    parameter N = 50,
     parameter logic [15:0] fpga_port = 5000
     )(
     
@@ -37,8 +36,8 @@ module UDP_rx #(
     input logic rx_ready
     );
     
-    localparam int byte_size = 4*N;
-    localparam logic [15:0] udp_length = byte_size + 8;
+    localparam int payload_bytes = 1025; // packet ID + 1024 pixels
+    localparam logic [15:0] udp_length = payload_bytes + 8;
     
     logic [3:0] udp_index; // 0 to 7 is header, 8 is payload
     logic dropping; // if 1, ignore the rest of invalid datagram
