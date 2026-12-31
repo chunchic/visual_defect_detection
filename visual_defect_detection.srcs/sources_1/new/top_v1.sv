@@ -23,6 +23,9 @@
 module top_v1#(
     parameter logic [7:0] threshold = 20,
     parameter int defect_threshold = 10,
+    parameter int pixel_width = 8,
+    parameter int image_width = 256,
+    parameter int image_height = 256,
     parameter logic [47:0] fpga_mac = 48'h02_00_00_00_00_01,
     parameter logic [47:0] pc_mac = 48'h02_00_00_00_00_02,
     parameter int fpga_ip = 32'hC0A8010A, // 192.168.1.10
@@ -49,13 +52,10 @@ module top_v1#(
     logic [7:0] rx_data;
     logic rx_valid, rx_last, rx_ready;    
     
-    logic signed [31:0] L [0:N-1]; // all N LLRs received
     logic input_full, input_clear; // clear buffer for next packet
     
     logic start, busy, done;
-    logic [N-1:0] decoded;
     logic parity_ok;
-    logic [$clog2(max_steps+1):0] step;
     logic result_load, result_valid, tx_done;
     
     logic [7:0] tx_index;
@@ -212,10 +212,24 @@ module top_v1#(
     );
     
 
-    
-    
-    
-    
+    image_processing #(
+        .threshold(threshold),
+        .defect_threshold(defect_threshold),
+        .pixel_width(pixel_width),
+        .image_width(image_width),
+        .image_height(image_height)
+    ) image_processing_module (
+        .clk(clk),
+        .reset(eth_rstn),
+        .valid_in(read_valid),
+        .ref_pixel(ref_pixel),
+        .test_pixel(test_pixel),
+        .valid_out(mask_valid),
+        .pixel_out(mask_pixel),
+        .defect_detected(defect_detected),
+        .defects(defects),
+        .done(defect_done)
+    );
     
     output_buffer output_buffer_module (
         .clk(clk50),
@@ -247,7 +261,6 @@ module top_v1#(
     );
     
     ipv4_tx #(
-        .N(N),
         .fpga_ip(fpga_ip),
         .pc_ip(pc_ip)
     ) ip_tx (
