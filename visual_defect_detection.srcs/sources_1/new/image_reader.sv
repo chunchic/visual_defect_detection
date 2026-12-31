@@ -21,7 +21,7 @@
 
 // BRAM addresses
 // 1 CLOCK CYCLE LATENCY DUE TO BRAM
-module image_reader #(
+module image_reader #( // read images from BRAM
     parameter int image_width = 256,
     parameter int image_height = 256,
     parameter int total_pixels = image_width * image_height
