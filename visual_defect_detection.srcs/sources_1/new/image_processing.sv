@@ -21,7 +21,7 @@
 
 
 module image_processing #(
-    parameter logic [7:0] threshold = 20,
+    parameter int threshold = 20,
     parameter int defect_threshold = 10,
     parameter int pixel_width = 8,
     parameter int image_width = 256,
@@ -64,6 +64,7 @@ module image_processing #(
     
     logic erosion_valid, erosion_pixel;
     window_3x3 #(
+        .erosion(1'b1),
         .image_width(image_width)
     ) window_3x3_module_1 (
         .clk(clk),
@@ -83,8 +84,8 @@ module image_processing #(
     ) line_buffer_module_2 (
         .clk(clk),
         .resetn(resetn),
-        .valid_in(diff_valid),
-        .pixel_in(bin_pixel),
+        .valid_in(erosion_valid),
+        .pixel_in(erosion_pixel),
         .valid_out(line2_valid),
         .pixel_top(line2_top),
         .pixel_mid(line2_mid),
@@ -92,6 +93,7 @@ module image_processing #(
     );
     
     window_3x3 #(
+        .erosion(1'b0),
         .image_width(image_width)
     ) window_3x3_module_2 (
         .clk(clk),
@@ -106,8 +108,8 @@ module image_processing #(
     );
     
     defect_counter #(
-        .image_width(image_width),
-        .image_height(image_height),
+        .image_width(image_width - 4),
+        .image_height(image_height - 4),
         .defect_threshold(defect_threshold)
     ) defect_counter_module (
         .clk(clk),

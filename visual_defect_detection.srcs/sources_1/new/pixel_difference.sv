@@ -21,13 +21,14 @@
 
 
 module pixel_difference #(
+    parameter int threshold = 20,
     parameter int pixel_width = 8   // only grey from 0 to 255 
    ) (
     
     input logic clk, resetn,
     
     input logic valid_in,
-    input logic [pixel_width-1:0] ref_pixel, test_pixel, threshold,
+    input logic [pixel_width-1:0] ref_pixel, test_pixel,
     
     output logic valid_out,
     output logic bin_pixel

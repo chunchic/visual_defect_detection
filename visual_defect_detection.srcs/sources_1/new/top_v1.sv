@@ -21,7 +21,7 @@
 
 
 module top_v1#(
-    parameter logic [7:0] threshold = 20,
+    parameter int threshold = 20,
     parameter int defect_threshold = 10,
     parameter int pixel_width = 8,
     parameter int image_width = 256,
@@ -51,14 +51,11 @@ module top_v1#(
     
     logic [7:0] rx_data;
     logic rx_valid, rx_last, rx_ready;    
-    
-    logic input_full, input_clear; // clear buffer for next packet
-    
+        
     logic start, busy, done;
-    logic parity_ok;
-    logic result_load, result_valid, tx_done;
+    logic result_valid, tx_done;
     
-    logic [7:0] tx_index;
+    logic [9:0] tx_index;
     logic [7:0] tx_data;
     
     logic [7:0] udp_tx_data;
@@ -118,6 +115,24 @@ module top_v1#(
     assign reset = !eth_rstn; // active-high for modules
     
 ////////////////////////////////////////////////////////////////////////////////////
+    
+    logic write_en; // writing pixels into BRAM
+    logic image_select; // 0 reference, 1 test
+    logic [15:0] write_addr; // incoming pixel BRAM addr
+    logic [7:0] pixel_in; // incoming grayscale pixel
+    
+    logic bram_start, bram_en; // start reading both images from bram 
+    logic [15:0] bram_addr; // reading addr
+    logic read_valid;
+    
+    logic [7:0] ref_pixel, test_pixel;
+    
+    logic pipeline_resetn; // reset for consecutive images
+    logic mask_valid, mask_pixel;
+    
+    logic defect_detected;
+    logic [31:0] defects;
+    logic defect_done;
     
     ethernet_rx #(
         .fpga_mac(fpga_mac),
@@ -187,7 +202,7 @@ module top_v1#(
     
     input_buffer input_buffer_module (
         .clk(clk50),
-        .reset(eth_rstn),
+        .resetn(eth_rstn),
         .write_en(write_en),
         .image_select(image_select),
         .write_addr(write_addr),
@@ -199,9 +214,21 @@ module top_v1#(
         .test_pixel(test_pixel)
     );
     
+    image_reader #(
+        .image_width(image_width),
+        .image_height(image_height)
+    ) image_reader_module (
+        .clk(clk50),
+        .resetn(eth_rstn),
+        .bram_start(bram_start),
+        .bram_en(bram_en),
+        .bram_addr(bram_addr),
+        .valid_out(valid_out)
+    );
+    
     controller controller_module (
         .clk(clk50),
-        .reset(eth_rstn),
+        .resetn(eth_rstn),
         
         .start(start),
         .defect_done(defect_done),
@@ -219,8 +246,8 @@ module top_v1#(
         .image_width(image_width),
         .image_height(image_height)
     ) image_processing_module (
-        .clk(clk),
-        .reset(eth_rstn),
+        .clk(clk50),
+        .resetn(eth_rstn),
         .valid_in(read_valid),
         .ref_pixel(ref_pixel),
         .test_pixel(test_pixel),
@@ -233,9 +260,9 @@ module top_v1#(
     
     output_buffer output_buffer_module (
         .clk(clk50),
-        .reset(eth_rstn),
-        .valid_in(valid_in),
-        .pixel_in(pixel_in),
+        .resetn(eth_rstn),
+        .valid_in(mask_valid),
+        .pixel_in(mask_pixel),
         
         .tx_index(tx_index),
         .tx_done(tx_done),

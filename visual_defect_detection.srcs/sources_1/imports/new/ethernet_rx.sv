@@ -31,7 +31,6 @@
 // CRC                      4
 
 module ethernet_rx #(
-    parameter int N = 50,
     parameter logic [47:0] fpga_mac = 48'h02_00_00_00_00_01,
     parameter logic [47:0] pc_mac = 48'h02_00_00_00_00_02
     )(
@@ -47,7 +46,7 @@ module ethernet_rx #(
     
     );
     
-    localparam int ip_bytes = 20 + 8 + 4*N; // 20 for ipv4 header, 8 for udp header 
+    localparam int ip_bytes = 20 + 8 + 1025; // 20 for ipv4 header, 8 for udp header + packet ID + pixels
     localparam int width = $clog2(ip_bytes);
     localparam int frame_bytes = 14 + ((ip_bytes < 46) ? 46 : ip_bytes) + 4;
     localparam logic [111:0] mac_header = {fpga_mac, pc_mac, 16'h0800}; // destination, source, IPv4 EtherType
