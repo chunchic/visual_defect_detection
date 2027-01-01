@@ -134,7 +134,23 @@ module top_v1#(
     logic [31:0] defects;
     logic defect_done;
     
-    ethernet_rx #(
+//    ethernet_rx #(
+//        .fpga_mac(fpga_mac),
+//        .pc_mac(pc_mac)
+//    ) eth_rx (
+//        .clk(clk50),
+//        .reset(reset),
+//        .eth_rxd(eth_rxd),
+//        .eth_crs_dv(eth_crs_dv),
+//        .eth_rx_er(eth_rx_er),
+        
+//        .ip_data(ip_rx_data),
+//        .ip_valid(ip_rx_valid),
+//        .ip_last(ip_rx_last),
+//        .ip_ready(ip_rx_ready)
+//    );
+    
+    ethernet_rx_pingpong #(
         .fpga_mac(fpga_mac),
         .pc_mac(pc_mac)
     ) eth_rx (
