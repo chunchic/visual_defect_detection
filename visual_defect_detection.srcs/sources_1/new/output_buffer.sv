@@ -64,13 +64,27 @@ module output_buffer(
         end
     end 
     
+    // this creates LUTRAM instead of BRAM
+//    always_ff @(posedge clk) begin
+//        if (valid_in && !result_valid) begin //    row    column
+//            if (x == 253) begin // BRAM address = y * 32 + x/8
+//                mask[{y, x[7:3]}] <= {bits_saved[4:0], pixel_in, 2'b00}; // padding for the final byte each row cos 252
+//            end else if (x[2:0] == 7) begin // complete byte each row
+//                mask[{y, x[7:3]}] <= {bits_saved, pixel_in};
+//            end
+//        end
+//    end
+    
+    logic write_en;
+    logic [12:0] write_addr;
+    logic [7:0] write_data;
+    assign write_en = (valid_in == 1) && (result_valid == 0) && (x[2:0] == 7 || x == 253);
+    assign write_addr = {y, x[7:3]};
+    assign write_data = (x == 253) ? {bits_saved[4:0], pixel_in, 2'b00} : {bits_saved, pixel_in};
+    
     always_ff @(posedge clk) begin
-        if (valid_in && !result_valid) begin //    row    column
-            if (x == 253) begin // BRAM address = y * 32 + x/8
-                mask[{y, x[7:3]}] <= {bits_saved[4:0], pixel_in, 2'b00}; // padding for the final byte each row cos 252
-            end else if (x[2:0] == 7) begin // complete byte each row
-                mask[{y, x[7:3]}] <= {bits_saved, pixel_in};
-            end
+        if (write_en) begin
+            mask[write_addr] <= write_data;
         end
     end
     
