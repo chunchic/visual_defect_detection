@@ -38,6 +38,8 @@ module top_v1#(
     input logic [1:0] eth_rxd,
     input logic eth_crs_dv, eth_rx_er,
     
+    output logic [10:0] LED, // to find errors
+    
     output logic [1:0] eth_txd,
     output logic eth_tx_en,
     output logic eth_refclk, eth_rstn
@@ -320,18 +322,90 @@ module top_v1#(
         .udp_ready(udp_tx_ready)
     );
     
+    // for debug
+    logic [1:0] eth_txd_internal;
+    logic eth_tx_en_internal;
     ethernet_tx #(
         .fpga_mac(fpga_mac),
         .pc_mac(pc_mac)
     ) eth_tx (
         .clk(clk50),
         .reset(reset),
-        .eth_txd(eth_txd),
-        .eth_tx_en(eth_tx_en),
+        .eth_txd(eth_txd_internal),
+        .eth_tx_en(eth_tx_en_internal),
         
         .ip_data(ip_tx_data),
         .ip_valid(ip_tx_valid),
         .ip_last(ip_tx_last),
         .ip_ready(ip_tx_ready)
     );
+    
+    // Register RMII TX outputs on the falling edge
+// to improve setup time at the Ethernet PHY
+
+always_ff @(negedge clk50) begin
+    if (reset) begin
+        eth_txd <= 2'b00;
+        eth_tx_en <= 1'b0;
+    end else begin
+        eth_txd <= eth_txd_internal;
+        eth_tx_en <= eth_tx_en_internal;
+    end
+end
+    
+    
+    // DEBUG
+    always_ff @(posedge clk50) begin
+    if (reset) begin
+        LED <= '0;
+    end else begin
+
+        // Ethernet activity detected by PHY
+        if (eth_crs_dv)
+            LED[0] <= 1'b1;
+
+        // Ethernet receiver accepted a frame
+        if (ip_rx_valid && ip_rx_ready)
+            LED[1] <= 1'b1;
+
+        // IPv4 receiver accepted the IP header
+        if (udp_rx_valid && udp_rx_ready)
+            LED[2] <= 1'b1;
+
+        // UDP receiver accepted the UDP header
+        if (rx_valid && rx_ready)
+            LED[3] <= 1'b1;
+
+        // At least one pixel written into input BRAM
+        if (write_en)
+            LED[4] <= 1'b1;
+
+        // All 128 packets received successfully in order
+        if (start)
+            LED[5] <= 1'b1;
+
+        // Controller started reading images from BRAM
+        if (bram_start)
+            LED[6] <= 1'b1;
+
+        // First valid mask pixel generated
+        if (mask_valid)
+            LED[7] <= 1'b1;
+
+        // Entire mask stored in output BRAM
+        if (result_valid)
+            LED[8] <= 1'b1;
+
+        // Ethernet transmission started
+        if (eth_tx_en)
+            LED[9] <= 1'b1;
+
+        // At least one UDP packet completed
+        if (tx_done)
+            LED[10] <= 1'b1;
+
+    end
+end
+    
+    
 endmodule
