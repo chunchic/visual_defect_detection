@@ -21,7 +21,7 @@
 
 // due to PC to FPGA speed faster than packet processing inside FPGA, need double buffering
 
-module ethernet_rc_pingpong #(
+module ethernet_rx_pingpong #(
     parameter logic [47:0] fpga_mac = 48'h02_00_00_00_00_01,
     parameter logic [47:0] pc_mac = 48'h02_00_00_00_00_02
     )(
@@ -117,7 +117,7 @@ module ethernet_rc_pingpong #(
             
             // finished forwarding to ipv4
             if (release_frame) begin
-                full[rd_bank] <= 1'b1;
+                full[rd_bank] <= 1'b0;
                 rd_bank <= ~rd_bank;
             end
             
@@ -215,7 +215,7 @@ module ethernet_rc_pingpong #(
                                 end     
                                 
                             end else if (byte_index < ip_bytes + 14) begin // store ipv4 packet in correct bank
-                                packet[{wr_bank, (byte_index - 14)}] <= current_byte;
+                                packet[{wr_bank, (byte_index - 11'd14)}] <= current_byte;
                             end
                         end 
                         
@@ -223,13 +223,14 @@ module ethernet_rc_pingpong #(
                 end
                 
                 DROP: begin
-                end
-                
-                default: begin
                     if (idle) begin
                         sfd <= 0;
                         state <= SEARCH;
                     end
+                end
+                
+                default: begin
+                    state <= SEARCH;
                 end
                 
             endcase
