@@ -27,7 +27,7 @@ module top_v1#(
     parameter int image_width = 256,
     parameter int image_height = 256,
     parameter logic [47:0] fpga_mac = 48'h02_00_00_00_00_01,
-    parameter logic [47:0] pc_mac = 48'h02_00_00_00_00_02,
+    parameter logic [47:0] pc_mac = 48'hFC_9D_05_4C_C9_7D,
     parameter int fpga_ip = 32'hC0A8010A, // 192.168.1.10
     parameter int pc_ip = 32'hC0A80114,  // 192.168.1.20
     parameter logic [15:0] fpga_port = 5000,
